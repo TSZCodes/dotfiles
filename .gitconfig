@@ -1,0 +1,22 @@
+[user]
+	email = rifqiirfanindrawan@gmail.com
+	name = TSZCodes
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[filter "lfs"]
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+[alias]
+	graph = log --graph --date-order --format=format:\"%C(bold blue)%h %<(50,trunc)%C(reset)%s %<(12,trunc)%C(white)%cn %<(12,trunc)%C(white)%an %C(bold green)(%ch) %C(reset)%C(auto)%D\" --all
+[core]
+	pager = cat
+[init]
+	defaultBranch = master
+[pull]
+	rebase = false
