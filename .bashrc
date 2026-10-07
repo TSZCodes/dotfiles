@@ -4,6 +4,8 @@
 
 export COLORTERM=truecolor
 
+export DISPLAY=:0
+
 # If not running interactively, don't do anything
 [[ $- = *i* ]] && source /usr/share/blesh/ble.sh --noattach
 
@@ -42,3 +44,5 @@ test -r '/home/tsz/.opam/opam-init/init.sh' && . '/home/tsz/.opam/opam-init/init
 # Silently eat leaked Device Attribute queries from fast terminals like Ghostty
 read -t 0.05 -n 100 -s </dev/tty || true
 export PATH="$HOME/.local/bin:$PATH"
+
+[ -f "/home/tsz/.ghcup/env" ] && . "/home/tsz/.ghcup/env" # ghcup-env

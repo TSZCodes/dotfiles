@@ -1,6 +1,7 @@
 [user]
-	email = rifqiirfanindrawan@gmail.com
-	name = TSZCodes
+	email = 93513559+TSZCodes@users.noreply.github.com
+	name = Rifqi Irfan Indrawan
+	signingkey = /home/tsz/.ssh/id_rsa.pub
 [credential "https://github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
@@ -13,10 +14,18 @@
 	required = true
 	clean = git-lfs clean -- %f
 [alias]
-	graph = log --graph --date-order --format=format:\"%C(bold blue)%h %<(50,trunc)%C(reset)%s %<(12,trunc)%C(white)%cn %<(12,trunc)%C(white)%an %C(bold green)(%ch) %C(reset)%C(auto)%D\" --all
+  graph = log --graph --date-order --format=format:\"%C(bold blue)%h %<(50,trunc)%C(reset)%s %<(12,trunc)%C(white)%cn %<(12,trunc)%C(white)%an %C(bold green)(%ch) %C(reset)%C(auto)%D\" --all
+  a = add
+  c = commit
+  st = stash
+  stu = stash -u
 [core]
 	pager = cat
 [init]
-	defaultBranch = master
+	defaultBranch = main
 [pull]
 	rebase = false
+[gpg]
+	format = ssh
+[credential]
+	helper = /usr/lib/git-core/git-credential-libsecret
