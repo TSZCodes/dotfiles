@@ -1,0 +1,11 @@
+{
+  "location": "",
+  "latitude": null,
+  "longitude": null,
+  "temp_unit": "C",
+  "cava_bars": 32,
+  "calendar_paths": [
+    "~/.local/share/evolution/calendar",
+    "~/.cache/evolution/calendar"
+  ]
+}

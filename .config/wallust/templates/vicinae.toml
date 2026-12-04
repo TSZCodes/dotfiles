@@ -1,0 +1,117 @@
+# Vicinae Theme - Wallust Generated (Obsidian Glass / Wallpaper Matched)
+# Managed by wallust (~/.config/wallust/wallust.toml)
+
+[meta]
+name = "Wallust Generated"
+description = "Frosted dark theme dynamically matched to current wallpaper"
+variant = "dark"
+inherits = "vicinae-dark"
+
+# ============================================================================
+# Core Colors
+# ============================================================================
+
+[colors.core]
+accent = "{{color3}}"
+accent_foreground = "{{background | darken(0.2)}}"
+background = "{{background | darken(0.18)}}"
+foreground = "{{foreground | lighten(0.28)}}"
+secondary_background = "{{background | lighten(0.06)}}"
+border = "{{color4 | darken(0.25)}}"
+
+# ============================================================================
+# Window-Specific Colors
+# ============================================================================
+
+[colors.main_window]
+border = "{{color6 | darken(0.35)}}"
+
+[colors.settings_window]
+border = "{{color6 | darken(0.35)}}"
+
+# ============================================================================
+# Accent Colors
+# ============================================================================
+
+[colors.accents]
+blue = "{{color4}}"
+green = "{{color2 | lighten(0.15)}}"
+magenta = "{{color3}}"
+orange = "{{color6}}"
+red = "{{color1 | lighten(0.2)}}"
+yellow = "{{color6}}"
+cyan = "{{color6}}"
+purple = "{{color3}}"
+
+# ============================================================================
+# Text Colors
+# ============================================================================
+
+[colors.text]
+default = "{{foreground | lighten(0.28)}}"
+muted = "{{color4 | lighten(0.08)}}"
+danger = "#f38ba8"
+success = "#a6e3a1"
+placeholder = "{{color4 | darken(0.15)}}"
+selection = { background = "{{color3}}", foreground = "#f2f0fa" }
+
+[colors.text.links]
+default = "{{color6}}"
+visited = "{{color4}}"
+
+# ============================================================================
+# Input Fields
+# ============================================================================
+
+[colors.input]
+border = "{{color4 | darken(0.35)}}"
+border_focus = "{{color3}}"
+border_error = "#f38ba8"
+
+# ============================================================================
+# Buttons
+# ============================================================================
+
+[colors.button.primary]
+background = "{{background | lighten(0.10)}}"
+foreground = "{{foreground | lighten(0.28)}}"
+hover = { background = "{{color2 | lighten(0.08)}}" }
+focus = { outline = "{{color3}}" }
+
+# ============================================================================
+# Lists
+# ============================================================================
+
+[colors.list.item.hover]
+background = "{{background | lighten(0.09)}}"
+foreground = "{{foreground | lighten(0.32)}}"
+
+[colors.list.item.selection]
+background = "{{color2 | lighten(0.05)}}"
+foreground = "{{foreground | lighten(0.35)}}"
+secondary_background = "{{color2 | darken(0.05)}}"
+secondary_foreground = "{{color6}}"
+
+# ============================================================================
+# Grid Items
+# ============================================================================
+
+[colors.grid.item]
+background = "{{background | lighten(0.08)}}"
+hover = { outline = "{{color6 | darken(0.15)}}" }
+selection = { outline = "{{color3}}" }
+
+# ============================================================================
+# Scrollbars
+# ============================================================================
+
+[colors.scrollbars]
+background = "{{color4 | darken(0.35)}}"
+
+# ============================================================================
+# Loading Indicators
+# ============================================================================
+
+[colors.loading]
+bar = "{{color3}}"
+spinner = "{{color6}}"

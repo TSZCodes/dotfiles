@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_SCRIPT="/home/tsz/.config/notif-center/notif_center.py"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/notif-center"
+PID_FILE="$STATE_DIR/pid"
+
+mkdir -p "$STATE_DIR"
+
+is_running() {
+  if [[ -f "$PID_FILE" ]]; then
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      return 0
+    fi
+  fi
+  return 1
+}
+
+cmd_start() {
+  local extra_arg="${1:-}"
+  if is_running; then
+    exit 0
+  fi
+  nohup bash -c '
+    PID_FILE="$1"
+    APP_SCRIPT="$2"
+    EXTRA_ARG="$3"
+    trap "rm -f \"$PID_FILE\"" EXIT
+    if [[ -n "$EXTRA_ARG" ]]; then
+      python3 "$APP_SCRIPT" "$EXTRA_ARG" &
+    else
+      python3 "$APP_SCRIPT" &
+    fi
+    child=$!
+    echo "$child" > "$PID_FILE"
+    wait "$child" || true
+  ' _ "$PID_FILE" "$APP_SCRIPT" "$extra_arg" </dev/null >/dev/null 2>&1 &
+}
+
+cmd_stop() {
+  if is_running; then
+    local pid
+    pid="$(cat "$PID_FILE")"
+    kill -TERM "$pid" 2>/dev/null || true
+    for _ in {1..20}; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.05
+    done
+    kill -0 "$pid" 2>/dev/null && kill -KILL "$pid" 2>/dev/null || true
+  fi
+  rm -f "$PID_FILE"
+}
+
+case "${1:-toggle}" in
+  start) cmd_start "${2:-}" ;;
+  stop) cmd_stop ;;
+  toggle)
+    if is_running; then
+      cmd_stop
+    else
+      cmd_start
+    fi
+    ;;
+  *)
+    echo "Usage: notif-center {start|stop|toggle}" >&2
+    exit 2
+    ;;
+esac

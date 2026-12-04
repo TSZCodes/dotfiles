@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STEP_VOL="5%"
+STEP_BRI="5%"
+TIMEOUT_MS=1500
+
+get_volume_info() {
+  local raw vol muted
+  raw="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+  # Example: "Volume: 0.45" or "Volume: 0.45 [MUTED]"
+  vol="$(awk '{printf "%d", ($2 * 100) + 0.5}' <<< "$raw")"
+  if [[ "$raw" == *"[MUTED]"* ]]; then
+    muted=1
+  else
+    muted=0
+  fi
+  echo "$vol $muted"
+}
+
+send_osd() {
+  local tag="$1" icon="$2" title="$3" value="$4"
+  notify-send \
+    --app-name="OSD" \
+    --expire-time="$TIMEOUT_MS" \
+    --transient \
+    --icon="$icon" \
+    --hint="string:x-canonical-private-synchronous:$tag" \
+    --hint="int:value:$value" \
+    --hint="boolean:SWAYNC_BYPASS_DND:true" \
+    "$title"
+}
+
+notify_volume() {
+  local vol muted icon
+  read -r vol muted <<< "$(get_volume_info)"
+  if [[ "$muted" -eq 1 || "$vol" -eq 0 ]]; then
+    send_osd "osd-volume" "audio-volume-muted-symbolic" "Volume · Muted" 0
+  else
+    if (( vol >= 66 )); then
+      icon="audio-volume-high-symbolic"
+    elif (( vol >= 33 )); then
+      icon="audio-volume-medium-symbolic"
+    else
+      icon="audio-volume-low-symbolic"
+    fi
+    send_osd "osd-volume" "$icon" "Volume · ${vol}%" "$vol"
+  fi
+}
+
+notify_mic() {
+  local raw
+  raw="$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)"
+  if [[ "$raw" == *"[MUTED]"* ]]; then
+    send_osd "osd-mic" "microphone-sensitivity-muted-symbolic" "Microphone · Muted" 0
+  else
+    send_osd "osd-mic" "microphone-sensitivity-high-symbolic" "Microphone · Active" 100
+  fi
+}
+
+notify_brightness() {
+  local cur max pct
+  cur="$(brightnessctl get)"
+  max="$(brightnessctl max)"
+  pct="$(( (cur * 100 + max / 2) / max ))"
+  send_osd "osd-brightness" "display-brightness-symbolic" "Brightness · ${pct}%" "$pct"
+}
+
+case "${1:-}" in
+  volume-up)
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+    wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "${STEP_VOL}+"
+    notify_volume
+    ;;
+  volume-down)
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ "${STEP_VOL}-"
+    notify_volume
+    ;;
+  volume-mute)
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    notify_volume
+    ;;
+  mic-mute)
+    wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    notify_mic
+    ;;
+  brightness-up)
+    brightnessctl -q set "+${STEP_BRI}"
+    notify_brightness
+    ;;
+  brightness-down)
+    brightnessctl -q -n 1% set "${STEP_BRI}-"
+    notify_brightness
+    ;;
+  *)
+    echo "Usage: osd-notify {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down}" >&2
+    exit 2
+    ;;
+esac

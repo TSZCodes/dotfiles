@@ -1,0 +1,269 @@
+/* Idle Widgets — Zunder / hyprwidgets aesthetic for Niri */
+
+window#idle-widgets-window {
+  background-color: rgba(10, 9, 16, 0.36);
+  background-image: none;
+  font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+  color: #e6e4f2;
+}
+
+button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.bento-grid {
+  padding: 24px;
+}
+
+.card {
+  background-color: rgba(13, 12, 20, 0.88);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.card-header-title {
+  color: #b4befe;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card-header-sub {
+  color: #6f6d82;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.card-header-meta {
+  color: #6f6d82;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.header-rule {
+  background-color: rgba(255, 255, 255, 0.09);
+  min-height: 1px;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.section-rule {
+  background-color: rgba(255, 255, 255, 0.08);
+  min-height: 1px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+/* Clock Card */
+.clock-time {
+  font-size: 38px;
+  font-weight: 400;
+  color: #f0eef9;
+  margin-left: -2px;
+}
+
+.clock-date {
+  font-size: 13px;
+  color: #84829a;
+  margin-top: 4px;
+}
+
+/* Weather Card */
+.weather-temp {
+  font-size: 40px;
+  font-weight: 400;
+  color: #f0eef9;
+  margin-left: -2px;
+}
+
+.weather-cond-icon {
+  font-size: 15px;
+  color: #b4befe;
+}
+
+.weather-cond-text {
+  font-size: 13px;
+  color: #d5d3e5;
+}
+
+.weather-hour-label {
+  font-size: 11px;
+  color: #6f6d82;
+}
+
+.weather-hour-temp {
+  font-size: 13px;
+  color: #d5d3e5;
+  font-weight: 500;
+}
+
+/* Calendar Card */
+button.cal-nav-btn {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  color: #7c7a91;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+button.cal-nav-btn:hover {
+  color: #e6e4f2;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cal-weekday {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6f6d82;
+  margin-bottom: 4px;
+}
+
+button.cal-day-btn {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  box-shadow: none;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 2px 0;
+  border-radius: 8px;
+  color: #dfddf0;
+  font-size: 13px;
+}
+
+button.cal-day-btn:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+button.cal-day-btn.cal-day-other,
+button.cal-day-btn.cal-day-other label {
+  color: #464457;
+}
+
+button.cal-day-btn.cal-day-today {
+  background-color: #b4befe;
+  background-image: none;
+  border-color: #b4befe;
+}
+
+button.cal-day-btn.cal-day-today,
+button.cal-day-btn.cal-day-today label {
+  color: #12111c;
+  font-weight: 700;
+}
+
+button.cal-day-btn.cal-day-today:hover {
+  background-color: #c6ceff;
+}
+
+button.cal-day-btn.cal-day-selected {
+  border: 1px solid rgba(180, 190, 254, 0.55);
+  background-color: rgba(180, 190, 254, 0.14);
+}
+
+.cal-event-dot {
+  font-size: 6px;
+  color: #b4befe;
+  margin-top: -4px;
+}
+
+.cal-event-dot-today {
+  color: #12111c;
+}
+
+.cal-events-heading {
+  font-size: 12px;
+  color: #6f6d82;
+  margin-bottom: 4px;
+}
+
+.cal-event-bar {
+  background-color: #b4befe;
+  min-width: 2px;
+  border-radius: 2px;
+  margin-right: 10px;
+}
+
+.cal-event-title {
+  font-size: 13px;
+  color: #eceaf6;
+}
+
+.cal-event-time {
+  font-size: 11px;
+  color: #7c7a91;
+}
+
+.cal-empty-text {
+  font-size: 12px;
+  color: #5c5a6e;
+}
+
+/* Cava + Now Playing Card */
+.now-playing-pill {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.np-title {
+  font-size: 13px;
+  color: #eceaf6;
+  font-weight: 500;
+}
+
+.np-artist {
+  font-size: 11px;
+  color: #7c7a91;
+}
+
+button.np-btn {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  color: #a6a3bd;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+button.np-btn:hover {
+  color: #f0eef9;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+button.np-btn.np-btn-play {
+  color: #b4befe;
+  font-size: 16px;
+}
+
+/* System Rings Card */
+.ring-title {
+  font-size: 13px;
+  color: #9e9bb5;
+  margin-top: 6px;
+}
+
+.ring-sub {
+  font-size: 11px;
+  color: #636176;
+  margin-top: 1px;
+}
+
+.sys-footer {
+  font-size: 12px;
+  color: #6f6d82;
+  margin-top: 10px;
+}

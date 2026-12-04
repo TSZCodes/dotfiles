@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Waybar custom/notification stream powered by SwayNC with 3-item hover preview."""
+
+import html
+import json
+import os
+import subprocess
+import sys
+import time
+
+STATE_PATH = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "swaync-recent.json")
+MAX_PREVIEW = 3
+
+
+def clip(text: str, limit: int) -> str:
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1].rstrip() + "…"
+
+
+def load_recent(count: int):
+    if count <= 0:
+        try:
+            if os.path.exists(STATE_PATH):
+                os.unlink(STATE_PATH)
+        except Exception:
+            pass
+        return []
+    try:
+        with open(STATE_PATH, "r", encoding="utf-8") as f:
+            items = json.load(f)
+        if isinstance(items, list):
+            return items[:count]
+    except Exception:
+        pass
+    return []
+
+
+def build_tooltip(count: int, dnd: bool, recent: list) -> str:
+    header = "<b>Notifications</b>"
+    if dnd:
+        header += "  <span foreground='#f38ba8'>(DND)</span>"
+    elif count > 0:
+        header += f"  <span foreground='#a69ef8'>({count})</span>"
+
+    if count == 0:
+        return (
+            f"{header}\n"
+            f"<span foreground='#7c7a91'>No new notifications</span>\n"
+            f"<span size='small' foreground='#636176'>Click to open · Right-click DND</span>"
+        )
+
+    lines = [header]
+    shown = recent[:MAX_PREVIEW]
+    if not shown:
+        lines.append(f"<span foreground='#c9c6dc'>{count} unread notification(s)</span>")
+    else:
+        for item in shown:
+            app = html.escape(clip(item.get("app") or "Notification", 22))
+            t = html.escape(item.get("time") or "")
+            summary = html.escape(clip(item.get("summary") or "", 36))
+            body = html.escape(clip(item.get("body") or "", 44))
+            urg = item.get("urgency", "Normal")
+            dot_col = "#f38ba8" if urg == "Critical" else "#a69ef8"
+
+            meta = f"<span foreground='{dot_col}'>●</span> <span size='small' foreground='#8f8ca6'>{app}</span>"
+            if t:
+                meta += f" <span size='small' foreground='#636176'>· {t}</span>"
+            block = [meta]
+            if summary:
+                block.append(f"<b>{summary}</b>")
+            if body:
+                block.append(f"<span foreground='#c9c6dc'>{body}</span>")
+            lines.append("\n".join(block))
+
+    extra = count - len(shown)
+    if extra > 0:
+        lines.append(f"<span size='small' foreground='#a69ef8'>+{extra} more — click to view all</span>")
+    else:
+        lines.append("<span size='small' foreground='#636176'>Click to open all · Right-click DND</span>")
+
+    return "\n\n".join(lines)
+
+
+def emit(count: int, alt: str):
+    dnd = "dnd" in alt
+    if dnd and count > 0:
+        icon = "<span size='14pt'>󰂛</span>"
+        cls = "dnd-unread"
+    elif dnd:
+        icon = "<span size='14pt'>󰂛</span>"
+        cls = "dnd"
+    elif count > 0:
+        icon = "<span size='14pt'>󱅫</span>"
+        cls = "unread"
+    else:
+        icon = "<span size='14pt'>󰂚</span>"
+        cls = "none"
+
+    recent = load_recent(count)
+    payload = {
+        "text": icon,
+        "tooltip": build_tooltip(count, dnd, recent),
+        "class": cls,
+    }
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def main():
+    prev_count = 0
+    proc = subprocess.Popen(
+        ["swaync-client", "-swb"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        bufsize=1,
+    )
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            data = json.loads(line)
+        except Exception:
+            continue
+        raw_txt = str(data.get("text", "0")).strip()
+        count = int(raw_txt) if raw_txt.isdigit() else 0
+        alt = str(data.get("alt", "none"))
+        if count > prev_count:
+            # Give swaync-log a moment to atomically write the latest item
+            time.sleep(0.08)
+        prev_count = count
+        emit(count, alt)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+FLAG="${XDG_RUNTIME_DIR:-/tmp}/caffeine.active"
+
+is_active() {
+  [[ -f "$FLAG" ]] && ! pgrep -x swayidle >/dev/null 2>&1
+}
+
+turn_on() {
+  pkill -x swayidle 2>/dev/null || true
+  touch "$FLAG"
+  notify-send \
+    --app-name="OSD" \
+    --expire-time=2000 \
+    --transient \
+    --icon="caffeine-cup-full" \
+    --hint="string:x-canonical-private-synchronous:osd-caffeine" \
+    --hint="boolean:SWAYNC_BYPASS_DND:true" \
+    "Caffeine · Awake" \
+    "Idle dimming, widgets & sleep paused"
+}
+
+turn_off() {
+  rm -f "$FLAG"
+  if ! pgrep -x swayidle >/dev/null 2>&1; then
+    niri msg action spawn -- swayidle -w \
+      timeout 240 "brightnessctl set 20%" \
+      resume "brightnessctl set 25%" \
+      timeout 300 "/home/tsz/.local/bin/idle-widgets start" \
+      resume "/home/tsz/.local/bin/idle-widgets stop" \
+      timeout 1800 "systemctl suspend" \
+      before-sleep "/home/tsz/.local/bin/idle-widgets stop; pidof hyprlock || hyprlock &"
+  fi
+  notify-send \
+    --app-name="OSD" \
+    --expire-time=2000 \
+    --transient \
+    --icon="caffeine-cup-empty" \
+    --hint="string:x-canonical-private-synchronous:osd-caffeine" \
+    --hint="boolean:SWAYNC_BYPASS_DND:true" \
+    "Caffeine · Off" \
+    "Normal idle & 30m sleep resumed"
+}
+
+case "${1:-toggle}" in
+  status)
+    if is_active; then echo "on"; else echo "off"; fi
+    ;;
+  on) turn_on ;;
+  off) turn_off ;;
+  toggle)
+    if is_active; then turn_off; else turn_on; fi
+    ;;
+  *)
+    echo "Usage: caffeine-toggle {toggle|on|off|status}" >&2
+    exit 2
+    ;;
+esac

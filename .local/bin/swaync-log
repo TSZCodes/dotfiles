@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Logs incoming SwayNC notifications and caps simultaneous stacked popups at 5."""
+
+import datetime
+import fcntl
+import json
+import os
+import subprocess
+import tempfile
+import time
+
+RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+STATE_PATH = os.path.join(RUNTIME_DIR, "swaync-recent.json")
+ACTIVE_PATH = os.path.join(RUNTIME_DIR, "swaync-active-popups.json")
+LOCK_PATH = os.path.join(RUNTIME_DIR, "swaync-log.lock")
+
+MAX_SIMULTANEOUS = 5
+TIMEOUT_BY_URGENCY = {
+    "Low": 3.5,
+    "Normal": 5.5,
+    "Critical": 3600.0,
+}
+
+
+def atomic_write_json(path: str, data) -> None:
+    d = os.path.dirname(path)
+    fd, tmp = tempfile.mkstemp(dir=d, prefix=".swaync-tmp-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except Exception:
+            pass
+
+
+def read_json_list(path: str) -> list:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return data
+    except Exception:
+        pass
+    return []
+
+
+def close_swaync_id(nid: str) -> None:
+    if nid and nid.isdigit():
+        subprocess.Popen(
+            [
+                "busctl", "--user", "call",
+                "org.erikreider.swaync.cc",
+                "/org/erikreider/swaync/cc",
+                "org.erikreider.swaync.cc",
+                "CloseNotification", "u", nid,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
+def main():
+    app = os.environ.get("SWAYNC_APP_NAME", "").strip()
+    summary = os.environ.get("SWAYNC_SUMMARY", "").strip()
+    body = os.environ.get("SWAYNC_BODY", "").strip()
+    urgency = os.environ.get("SWAYNC_URGENCY", "Normal").strip()
+    nid = os.environ.get("SWAYNC_ID", "").strip()
+    replaces = os.environ.get("SWAYNC_REPLACES_ID", "").strip()
+    transient = os.environ.get("SWAYNC_HINT_TRANSIENT", "").lower()
+
+    if not summary and not body:
+        return
+
+    # Pass Niri screenshot notifications through when Do Not Disturb is enabled
+    if "screenshot" in summary.lower() and os.environ.get("SWAYNC_BYPASS_DND", "").lower() not in ("1", "true"):
+        try:
+            dnd = subprocess.check_output(
+                ["swaync-client", "-D"], stderr=subprocess.DEVNULL, text=True, timeout=0.5
+            ).strip().lower()
+        except Exception:
+            dnd = "false"
+        if dnd == "true":
+            subprocess.Popen(
+                [
+                    "notify-send",
+                    "--app-name=Screenshot",
+                    "--expire-time=3500",
+                    "--transient",
+                    "--icon=camera-photo-symbolic",
+                    "--hint=boolean:SWAYNC_BYPASS_DND:true",
+                    "--hint=boolean:SWAYNC_NO_SCRIPT:true",
+                    summary,
+                    body,
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return
+
+    is_skipped_history = (
+        app == "OSD"
+        or "networkmanager" in app.lower()
+        or app.lower() == "nm-applet"
+        or transient in ("1", "true")
+    )
+
+    with open(LOCK_PATH, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+
+        # 1. Enforce max 5 simultaneous stacked popups on screen
+        now = time.monotonic()
+        active = [x for x in read_json_list(ACTIVE_PATH) if x.get("expires", 0) > now]
+        if replaces and replaces != "0":
+            active = [x for x in active if str(x.get("id", "")) != replaces]
+        if nid:
+            active = [x for x in active if str(x.get("id", "")) != nid]
+            ttl = 1.8 if app == "OSD" else TIMEOUT_BY_URGENCY.get(urgency, 5.5)
+            active.append({"id": nid, "expires": now + ttl})
+
+        evicted_ids = set()
+        while len(active) > MAX_SIMULTANEOUS:
+            oldest = active.pop(0)
+            old_id = str(oldest.get("id", ""))
+            if old_id:
+                evicted_ids.add(old_id)
+                close_swaync_id(old_id)
+
+        atomic_write_json(ACTIVE_PATH, active)
+
+        # 2. Update Notification Center / Waybar hover history (skipping transient/OSD/NM)
+        if not is_skipped_history:
+            items = read_json_list(STATE_PATH)
+            if replaces and replaces != "0":
+                items = [x for x in items if str(x.get("id", "")) != replaces]
+            if evicted_ids:
+                items = [x for x in items if str(x.get("id", "")) not in evicted_ids]
+
+            items.insert(
+                0,
+                {
+                    "id": nid,
+                    "time": datetime.datetime.now().strftime("%H:%M"),
+                    "app": app,
+                    "summary": summary,
+                    "body": body.replace("\n", " "),
+                    "urgency": urgency,
+                },
+            )
+            items = items[:20]
+            atomic_write_json(STATE_PATH, items)
+
+
+if __name__ == "__main__":
+    main()

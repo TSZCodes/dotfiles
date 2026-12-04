@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_SCRIPT="/home/tsz/.config/idle-widgets/idle_widgets.py"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/idle-widgets"
+PID_FILE="$STATE_DIR/pid"
+WAYBAR_FLAG="$STATE_DIR/waybar.hidden"
+LOCK_FILE="$STATE_DIR/lock"
+
+mkdir -p "$STATE_DIR"
+
+is_running() {
+  if [[ -f "$PID_FILE" ]]; then
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      return 0
+    fi
+  fi
+  return 1
+}
+
+waybar_is_visible() {
+  niri msg layers 2>/dev/null | awk '
+    /Top layer:/ { in_top=1; next }
+    /Overlay layer:|Bottom layer:|Background layer:/ { in_top=0; next }
+    in_top && /Namespace: "waybar"/ { found=1 }
+    END { exit (found ? 0 : 1) }
+  '
+}
+
+hide_waybar() {
+  if pgrep -x waybar >/dev/null 2>&1 && waybar_is_visible; then
+    touch "$WAYBAR_FLAG"
+    pkill -SIGUSR1 -x waybar || true
+  fi
+}
+
+restore_waybar() {
+  rm -f "$WAYBAR_FLAG"
+  if pgrep -x waybar >/dev/null 2>&1 && ! waybar_is_visible; then
+    pkill -SIGUSR1 -x waybar || true
+  fi
+}
+
+cmd_start() {
+  exec 9>"$LOCK_FILE"
+  flock -n 9 || exit 0
+
+  if is_running; then
+    exit 0
+  fi
+
+  hide_waybar
+
+  # Run detached so swayidle / callers return immediately;
+  # EXIT trap restores Waybar idempotently via flock + niri layer check.
+  nohup bash -c '
+    PID_FILE="$1"
+    WAYBAR_FLAG="$2"
+    LOCK_FILE="$3"
+    APP_SCRIPT="$4"
+
+    cleanup() {
+      exec 8>"$LOCK_FILE"
+      flock 8
+      rm -f "$PID_FILE" "$WAYBAR_FLAG"
+      if pgrep -x waybar >/dev/null 2>&1; then
+        if ! niri msg layers 2>/dev/null | awk '\''
+          /Top layer:/ { in_top=1; next }
+          /Overlay layer:|Bottom layer:|Background layer:/ { in_top=0; next }
+          in_top && /Namespace: "waybar"/ { found=1 }
+          END { exit (found ? 0 : 1) }
+        '\''; then
+          pkill -SIGUSR1 -x waybar || true
+        fi
+      fi
+    }
+    trap cleanup EXIT
+
+    LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 "$APP_SCRIPT" &
+    child=$!
+    echo "$child" > "$PID_FILE"
+    wait "$child" || true
+  ' _ "$PID_FILE" "$WAYBAR_FLAG" "$LOCK_FILE" "$APP_SCRIPT" </dev/null >/dev/null 2>&1 9>&- &
+}
+
+cmd_stop() {
+  exec 9>"$LOCK_FILE"
+  flock 9
+
+  if is_running; then
+    local pid
+    pid="$(cat "$PID_FILE")"
+    kill -TERM "$pid" 2>/dev/null || true
+    for _ in {1..30}; do
+      if ! kill -0 "$pid" 2>/dev/null; then
+        break
+      fi
+      sleep 0.05
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+      kill -KILL "$pid" 2>/dev/null || true
+    fi
+  fi
+
+  rm -f "$PID_FILE"
+  restore_waybar
+}
+
+case "${1:-toggle}" in
+  start)
+    cmd_start
+    ;;
+  stop)
+    cmd_stop
+    ;;
+  toggle)
+    if is_running; then
+      cmd_stop
+    else
+      cmd_start
+    fi
+    ;;
+  status)
+    if is_running; then
+      echo "running (pid $(cat "$PID_FILE"))"
+    else
+      echo "stopped"
+    fi
+    ;;
+  *)
+    echo "Usage: idle-widgets {start|stop|toggle|status}" >&2
+    exit 2
+    ;;
+esac

@@ -1,0 +1,242 @@
+/* Obsidian Glass Floating Notification Center (GTK4) */
+
+window#notif-center-window {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+  color: #f2f0fa;
+}
+
+.nc-panel {
+  background-color: rgba(15, 14, 23, 0.92);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+}
+
+button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.nc-root {
+  padding: 16px;
+}
+
+.nc-header {
+  padding-bottom: 10px;
+}
+
+.nc-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #a69ef8;
+}
+
+.nc-badge {
+  background-color: rgba(166, 158, 248, 0.18);
+  color: #b4befe;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+button.nc-pill-btn {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 8px;
+  color: #c9c6dc;
+  font-size: 11px;
+  padding: 4px 10px;
+  min-height: 24px;
+  box-shadow: none;
+}
+
+button.nc-pill-btn:hover {
+  background-color: rgba(166, 158, 248, 0.22);
+  border-color: rgba(166, 158, 248, 0.45);
+  color: #f2f0fa;
+}
+
+button.nc-icon-btn {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  color: #a6a3bd;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+button.nc-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #f2f0fa;
+}
+
+.nc-rule {
+  background-color: rgba(255, 255, 255, 0.08);
+  min-height: 1px;
+  margin-bottom: 10px;
+}
+
+/* DND Row */
+.nc-dnd-row {
+  background-color: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.nc-dnd-label {
+  font-size: 12px;
+  color: #d5d3e5;
+}
+
+switch.nc-switch {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+switch.nc-switch:checked {
+  background-color: #a69ef8;
+  border-color: #a69ef8;
+}
+
+switch.nc-switch slider {
+  background-color: #f2f0fa;
+  border-radius: 999px;
+}
+
+/* MPRIS Card */
+.nc-mpris {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.nc-mpris-art {
+  border-radius: 8px;
+}
+
+.nc-mpris-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f2f0fa;
+}
+
+.nc-mpris-artist {
+  font-size: 11px;
+  color: #8f8ca6;
+}
+
+button.nc-media-btn {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  color: #b8b5cc;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+button.nc-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #f2f0fa;
+}
+
+button.nc-media-btn.nc-media-play {
+  color: #b4befe;
+  font-size: 15px;
+}
+
+/* Notification Cards */
+scrolledwindow.nc-scroll {
+  background: transparent;
+}
+
+.nc-card {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+
+.nc-card.critical {
+  border-color: rgba(243, 139, 168, 0.72);
+}
+
+.nc-card-dot {
+  font-size: 9px;
+  color: #a69ef8;
+}
+
+.nc-card-dot.critical {
+  color: #f38ba8;
+}
+
+.nc-card-app {
+  font-size: 11px;
+  color: #8f8ca6;
+  font-weight: 600;
+}
+
+.nc-card-time {
+  font-size: 10px;
+  color: #636176;
+}
+
+.nc-card-summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f2f0fa;
+  margin-top: 3px;
+}
+
+.nc-card-body {
+  font-size: 12px;
+  color: #c9c6dc;
+  margin-top: 2px;
+}
+
+button.nc-card-close {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  color: #6f6d82;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+button.nc-card-close:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #f2f0fa;
+}
+
+.nc-empty-icon {
+  font-size: 32px;
+  color: #4f4d62;
+  margin-bottom: 6px;
+}
+
+.nc-empty-text {
+  font-size: 12px;
+  color: #6f6d82;
+}

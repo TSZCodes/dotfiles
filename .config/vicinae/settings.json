@@ -1,0 +1,28 @@
+{
+  "$schema": "https://vicinae.com/schemas/config.json",
+  "close_on_focus_loss": true,
+  "pop_to_root_on_close": true,
+  "font": {
+    "normal": {
+      "family": "JetBrainsMono Nerd Font Propo"
+    }
+  },
+  "theme": {
+    "dark": {
+      "name": "wallust"
+    }
+  },
+  "launcher_window": {
+    "opacity": 0.80,
+    "material": "none",
+    "blur": {
+      "enabled": false
+    },
+    "rounding": 16,
+    "client_side_decorations": {
+      "enabled": true,
+      "border_width": 1,
+      "shadow_size": 14
+    }
+  }
+}

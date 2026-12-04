@@ -1,0 +1,82 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "ignore-gtk-theme": true,
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "overlay",
+  "layer-shell": true,
+  "layer-shell-cover-screen": false,
+  "cssPriority": "user",
+  "control-center-margin-top": 14,
+  "control-center-margin-bottom": 14,
+  "control-center-margin-right": 14,
+  "control-center-margin-left": 0,
+  "notification-2fa-action": true,
+  "notification-inline-replies": false,
+  "notification-body-image-height": 100,
+  "notification-body-image-width": 200,
+  "timeout": 5,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+  "fit-to-screen": true,
+  "relative-timestamps": true,
+  "control-center-width": 400,
+  "control-center-height": 600,
+  "notification-window-width": 376,
+  "keyboard-shortcuts": false,
+  "notification-grouping": true,
+  "image-visibility": "when-available",
+  "transition-time": 220,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "text-empty": "No Notifications",
+  "script-fail-notify": false,
+  "notification-visibility": {
+    "networkmanager": {
+      "state": "transient",
+      "app-name": "(?i)networkmanager|nm-applet"
+    }
+  },
+  "scripts": {
+    "log-normal": {
+      "exec": "/home/tsz/.local/bin/swaync-log",
+      "summary": ".*",
+      "urgency": "Normal",
+      "run-on": "receive"
+    },
+    "log-critical": {
+      "exec": "/home/tsz/.local/bin/swaync-log",
+      "summary": ".*",
+      "urgency": "Critical",
+      "run-on": "receive"
+    },
+    "log-low": {
+      "exec": "/home/tsz/.local/bin/swaync-log",
+      "summary": ".*",
+      "urgency": "Low",
+      "run-on": "receive"
+    }
+  },
+  "widgets": [
+    "title",
+    "dnd",
+    "mpris",
+    "notifications"
+  ],
+  "widget-config": {
+    "title": {
+      "text": "Notifications",
+      "clear-all-button": true,
+      "button-text": "Clear"
+    },
+    "dnd": {
+      "text": "Do Not Disturb"
+    },
+    "mpris": {
+      "image-size": 64,
+      "image-radius": 10,
+      "blur": false
+    }
+  }
+}
